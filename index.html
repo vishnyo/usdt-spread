@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>USDT Conversion Loss</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💸</text></svg>">
+<style>*,*::before,*::after{box-sizing:border-box}body,h1,p,figure,table{margin:0}button,input{font-family:inherit;color:inherit}</style>
+</head>
+<body>
+<style>
+  :root {
+    --ground: #E7EBEA;
+    --surface: #FBFCFC;
+    --ink: #13201E;
+    --muted: #5B6B67;
+    --rule: #B9C5C1;
+    --rule-soft: #CFD8D5;
+    --accent: #0E5E52;
+    --loss: #A23B2C;
+    --gain: #1F6E5E;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0F1817;
+      --surface: #172221;
+      --ink: #E3EAE8;
+      --muted: #8DA09B;
+      --rule: #364844;
+      --rule-soft: #283735;
+      --accent: #4FBFA8;
+      --loss: #E47964;
+      --gain: #63C4AC;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0F1817;
+    --surface: #172221;
+    --ink: #E3EAE8;
+    --muted: #8DA09B;
+    --rule: #364844;
+    --rule-soft: #283735;
+    --accent: #4FBFA8;
+    --loss: #E47964;
+    --gain: #63C4AC;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 20px 72px;
+  }
+
+  .wrap {
+    max-width: 620px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ---- header ---- */
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(30px, 6vw, 40px);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin-top: 6px;
+  }
+
+  .lede {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 52ch;
+    margin-top: 12px;
+  }
+
+  /* ---- panel ---- */
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--rule-soft);
+  }
+
+  .field {
+    background: var(--surface);
+    padding: 22px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    justify-content: flex-end;
+  }
+
+  .field label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.12s ease;
+  }
+
+  .entry {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 7px;
+  }
+
+  .entry:focus-within { border-bottom-color: var(--accent); }
+  .field:focus-within label { color: var(--accent); }
+
+  .entry input {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+
+  .entry input:focus { outline: none; }
+
+  .entry .unit {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* amount row: entry on the left, quick amounts on the right */
+
+  .field--amount {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+
+  .field--amount .stack {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  .presets button {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .presets button:hover { color: var(--ink); border-color: var(--accent); }
+  .presets button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---- chain ---- */
+
+  .chain {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--rule-soft);
+    border-top: 1px solid var(--rule);
+  }
+
+  .step {
+    background: var(--surface);
+    padding: 18px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .step .k {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .step .v {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- verdict ---- */
+
+  .verdict {
+    border-top: 1px solid var(--rule);
+    padding: 26px 22px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .verdict .k {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .verdict .big {
+    font-family: var(--mono);
+    font-size: clamp(34px, 8vw, 46px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    color: var(--loss);
+    letter-spacing: -0.02em;
+  }
+
+  .verdict.is-gain .big { color: var(--gain); }
+
+  .verdict .sub {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ---- table ---- */
+
+  .block-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .scroller { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+
+  th {
+    text-align: right;
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  th:first-child, td:first-child { text-align: left; }
+
+  td {
+    text-align: right;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    white-space: nowrap;
+  }
+
+  td:not(:first-child) { padding-left: 16px; }
+
+  tr:last-child td { border-bottom: none; }
+
+  .neg { color: var(--loss); }
+  .pos { color: var(--gain); }
+
+  footer {
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+  }
+
+  footer strong { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 480px) {
+    .fields { grid-template-columns: 1fr; }
+    .chain { grid-template-columns: 1fr; }
+    .presets { flex-wrap: wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">$ → ₴ → USDT</p>
+    <h1>USDT conversion loss</h1>
+    <p class="lede">Dollars are sold for hryvnia at the bank's rate, then that hryvnia buys USDT. The gap between the two rates is what never reaches the wallet.</p>
+  </header>
+
+  <section class="panel">
+    <div class="fields">
+      <div class="field">
+        <label for="sell">Bank sell rate</label>
+        <div class="entry">
+          <input id="sell" type="text" inputmode="decimal" value="44.46" autocomplete="off">
+          <span class="unit">₴ / $</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="buy">USDT buy rate</label>
+        <div class="entry">
+          <input id="buy" type="text" inputmode="decimal" value="45.71" autocomplete="off">
+          <span class="unit">₴ / USDT</span>
+        </div>
+      </div>
+      <div class="field field--amount">
+        <div class="stack">
+          <label for="amount">Amount</label>
+          <div class="entry">
+            <input id="amount" type="text" inputmode="decimal" value="1000" autocomplete="off">
+            <span class="unit">$</span>
+          </div>
+        </div>
+        <div class="presets">
+          <button type="button" data-amount="100">100</button>
+          <button type="button" data-amount="1000">1,000</button>
+          <button type="button" data-amount="5000">5,000</button>
+          <button type="button" data-amount="10000">10,000</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chain">
+      <div class="step">
+        <span class="k">Sold</span>
+        <span class="v" id="step-usd">—</span>
+      </div>
+      <div class="step">
+        <span class="k">Hryvnia received</span>
+        <span class="v" id="step-uah">—</span>
+      </div>
+      <div class="step">
+        <span class="k">USDT received</span>
+        <span class="v" id="step-usdt">—</span>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdict">
+      <span class="k" id="verdict-label">Loss</span>
+      <span class="big" id="verdict-big">—</span>
+      <span class="sub" id="verdict-sub">—</span>
+    </div>
+  </section>
+
+  <section>
+    <p class="block-title">At the same rates</p>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Amount</th>
+            <th scope="col">Hryvnia</th>
+            <th scope="col">USDT</th>
+            <th scope="col">Loss</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    The spread is <strong>(USDT rate − sell rate) ÷ USDT rate</strong>. It doesn't depend on the amount, it just scales with it. Part of the spread is unavoidable: USDT nearly always trades above the cash rate. The avoidable part is the gap between your bank's rate and the interbank rate.
+  </footer>
+</div>
+
+<script>
+  const REF = [100, 1000, 10000];
+  const KEY = "usdt-spread-v2";
+
+  const els = {
+    sell: document.getElementById("sell"),
+    buy: document.getElementById("buy"),
+    amount: document.getElementById("amount"),
+    stepUsd: document.getElementById("step-usd"),
+    stepUah: document.getElementById("step-uah"),
+    stepUsdt: document.getElementById("step-usdt"),
+    verdict: document.getElementById("verdict"),
+    verdictLabel: document.getElementById("verdict-label"),
+    verdictBig: document.getElementById("verdict-big"),
+    verdictSub: document.getElementById("verdict-sub"),
+    tbody: document.getElementById("tbody"),
+  };
+
+  const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const plain = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+  const num = (el) => {
+    let s = el.value.replace(/\s/g, "");
+    // "44,46" is a decimal comma; "1,000" and "1,000.50" are thousands separators
+    s = /^\d+,\d{1,2}$/.test(s) ? s.replace(",", ".") : s.replace(/,/g, "");
+    const v = parseFloat(s);
+    return Number.isFinite(v) && v > 0 ? v : NaN;
+  };
+
+  function convert(usd, sell, buy) {
+    const uah = usd * sell;
+    const usdt = uah / buy;
+    return { uah, usdt, lost: usd - usdt, lostUah: usd * (buy - sell) };
+  }
+
+  function render() {
+    const sell = num(els.sell);
+    const buy = num(els.buy);
+    const usd = num(els.amount);
+    const ratesOk = Number.isFinite(sell) && Number.isFinite(buy);
+
+    if (!ratesOk || !Number.isFinite(usd)) {
+      els.stepUsd.textContent = els.stepUah.textContent = els.stepUsdt.textContent = "—";
+      els.verdictBig.textContent = "—";
+      els.verdictSub.textContent = "Enter both rates and an amount";
+      els.tbody.innerHTML = "";
+      return;
+    }
+
+    const r = convert(usd, sell, buy);
+    const pct = (buy - sell) / buy * 100;
+    const isGain = r.lost < 0;
+
+    els.stepUsd.textContent = "$" + money.format(usd);
+    els.stepUah.textContent = money.format(r.uah) + " ₴";
+    els.stepUsdt.textContent = money.format(r.usdt) + " USDT";
+
+    els.verdict.classList.toggle("is-gain", isGain);
+    els.verdictLabel.textContent = isGain ? "Gain" : "Loss";
+    els.verdictBig.textContent = (isGain ? "+" : "−") + money.format(Math.abs(r.lost)) + " USDT";
+    els.verdictSub.textContent = money.format(Math.abs(r.lostUah)) + " ₴  ·  "
+      + money.format(Math.abs(pct)) + "% of the amount";
+
+    els.tbody.innerHTML = "";
+    for (const a of REF) {
+      const row = convert(a, sell, buy);
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<td>$" + whole.format(a) + "</td>"
+        + "<td>" + whole.format(row.uah) + " ₴</td>"
+        + "<td>" + money.format(row.usdt) + "</td>"
+        + '<td class="' + (row.lost < 0 ? "pos" : "neg") + '">'
+        + (row.lost < 0 ? "+" : "−") + money.format(Math.abs(row.lost)) + "</td>";
+      els.tbody.appendChild(tr);
+    }
+
+    save();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        sell: els.sell.value, buy: els.buy.value, amount: els.amount.value,
+      }));
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function restore() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s.sell) els.sell.value = s.sell;
+      if (s.buy) els.buy.value = s.buy;
+      if (s.amount) els.amount.value = s.amount;
+    } catch (e) { /* ignore malformed state */ }
+  }
+
+  for (const el of [els.sell, els.buy, els.amount]) {
+    el.addEventListener("input", render);
+  }
+
+  function formatAmount() {
+    const v = num(els.amount);
+    if (Number.isFinite(v)) els.amount.value = plain.format(v);
+  }
+
+  els.amount.addEventListener("blur", formatAmount);
+
+  for (const b of document.querySelectorAll(".presets button")) {
+    b.addEventListener("click", () => {
+      els.amount.value = plain.format(Number(b.dataset.amount));
+      render();
+    });
+  }
+
+  restore();
+  formatAmount();
+  render();
+</script>
+</body>
+</html>
